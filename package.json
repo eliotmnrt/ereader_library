@@ -1,16 +1,20 @@
 {
   "name": "ereader_library",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "Self-hosted e-book library: upload books, then pull them onto an e-reader with a short code",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "test": "node --test",
     "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "ejs": "^7.0.2",
     "express": "^5.3.0"
