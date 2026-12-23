@@ -55,7 +55,7 @@ jobs:
 
     - name: Smoke test /health
       run: |
-        docker run -d --name app -p 3000:3000 ereader:ci
+        docker run -d --name app -p 3000:3000 -e SESSION_SECRET=ci ereader:ci
         curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:3000/health
 
     - name: Check graceful shutdown

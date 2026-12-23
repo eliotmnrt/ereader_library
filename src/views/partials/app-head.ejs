@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Ereader Library</title>
+  <link rel="stylesheet" href="/css/pico.classless.min.css">
+  <style>
+    .cover { width: 3rem; }
+    .cover-large { max-width: 12rem; }
+    td form, td button { margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <ul><li><strong>Ereader Library</strong></li></ul>
+      <% if (locals.user) { %>
+        <ul>
+          <li><a href="/">My books</a></li>
+          <% if (user.role === 'admin') { %><li><a href="/admin">Admin</a></li><% } %>
+          <li>
+            <form method="post" action="/logout"><button>Log out</button></form>
+          </li>
+        </ul>
+      <% } %>
+    </nav>
+  </header>
+  <main>

@@ -1,0 +1,14 @@
+<%- include('../partials/app-head', { title: 'Create your account' }) %>
+  <h1>Create your account</h1>
+  <% if (invalid) { %>
+    <p>This invitation link is invalid, expired or already used.</p>
+  <% } else { %>
+    <% if (error) { %><p><mark><%= error %></mark></p><% } %>
+    <form method="post">
+      <label>Name <input name="display_name" autocomplete="name" required></label>
+      <label>Email <input type="email" name="email" autocomplete="email" required></label>
+      <label>Password <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+      <button>Create account</button>
+    </form>
+  <% } %>
+<%- include('../partials/app-foot') %>

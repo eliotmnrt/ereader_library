@@ -1,23 +1,14 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import app from '../src/app.js';
+import { start } from './helpers.js';
 
 describe('app', () => {
-  let server;
   let baseUrl;
+  let close;
 
-  before(() => {
-    server = app.listen(0);
-    baseUrl = `http://localhost:${server.address().port}`;
-  });
+  before(() => ({ baseUrl, close } = start()));
 
-  after(() => server.close());
-
-  it('GET / returns Hello, World!', async () => {
-    const res = await fetch(`${baseUrl}/`);
-    assert.equal(res.status, 200);
-    assert.equal(await res.text(), 'Hello, World!');
-  });
+  after(() => close());
 
   it('GET /r returns the ereader page', async () => {
     const res = await fetch(`${baseUrl}/r`);
