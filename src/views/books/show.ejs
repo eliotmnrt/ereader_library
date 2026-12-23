@@ -8,6 +8,16 @@
   </p>
   <p><a href="/books/<%= book.id %>/download" role="button">Download</a></p>
 
+  <h2>Send to e-reader</h2>
+  <% if (code) { %>
+    <p>On the e-reader, open <strong><%= siteUrl %>/r</strong> and type:</p>
+    <p class="code"><%= code.code.slice(0, 3) %>-<%= code.code.slice(3) %></p>
+    <p><small>Valid for <%= Math.ceil((Date.parse(code.expires_at) - Date.now()) / 60000) %> more minutes.</small></p>
+    <form method="post" action="/books/<%= book.id %>/code/delete"><button>Cancel this code</button></form>
+  <% } else { %>
+    <form method="post" action="/books/<%= book.id %>/code"><button>Get a code</button></form>
+  <% } %>
+
   <h2>Edit</h2>
   <form method="post" action="/books/<%= book.id %>">
     <label>Title <input name="title" value="<%= book.title %>" required></label>

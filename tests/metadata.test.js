@@ -29,7 +29,7 @@ function fakeMobi(title, author) {
 
 describe('metadata', () => {
   it('reads title and author from an EPUB', async () => {
-    const data = await readFile(new URL('../assets/demo.epub', import.meta.url));
+    const data = await readFile(new URL('./fixtures/demo.epub', import.meta.url));
     assert.equal(detectFormat(data, 'demo.epub'), 'epub');
     assert.deepEqual(await extractMetadata(data, 'epub'), { title: 'Demo Book', author: 'Jane Doe', cover: undefined });
   });
