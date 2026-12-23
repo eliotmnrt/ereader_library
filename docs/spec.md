@@ -135,7 +135,8 @@ Tailscale Funnel (D17) only serves HTTPS, with a Let's Encrypt certificate. If t
 - The gallery refreshes itself while processing is under way (light polling).
 
 ### 5.3 Authentication
-- E-mail and password, hashed with **argon2id**. Sessions are stored in the database, with an `httpOnly` / `Secure` / `SameSite=Lax` cookie.
+- E-mail and password, hashed with **scrypt** (built into Node). The session is a signed cookie (`cookie-session`): `httpOnly`, `SameSite=Lax`, `Secure` over HTTPS (D18).
+- The user is read from the database on every request, so deactivating an account logs it out at once.
 - Every request checks that the resource belongs to the logged-in user.
 - Rate limiting on login.
 
@@ -214,8 +215,8 @@ tool that works and is upgraded later, as a deliberate step.
 | Database | **SQLite** (one file) | PostgreSQL |
 | Book storage | **A folder on disk** (Docker volume) | S3-compatible storage (Garage) |
 | Metadata | Extracted **synchronously at upload** | Job queue + worker |
-| Auth | Session cookie (`express-session`) + hashed password | Invitations, rate limiting |
-| Tests | **`node:test`** (built into Node) + `supertest` | Integration and E2E tests |
+| Auth | Signed session cookie (`cookie-session`), scrypt, invitations, login rate limiting | — |
+| Tests | **`node:test`** (built into Node) + `fetch` | E2E tests |
 | Container | **One Dockerfile** | Docker Compose when Postgres arrives |
 | CI | GitHub Actions: lint + tests + image build + smoke test, image pushed to GHCR | Security scan, deployment |
 | HTTPS | **Tailscale Funnel** (automatic HTTPS, no open port, D17) | Caddy, then Traefik |
@@ -291,7 +292,7 @@ transfer_codes
   created_at     timestamptz
 ```
 
-The schema is written for PostgreSQL (target). The SQLite version used first keeps the same tables, with `text` ids and ISO dates. Once on PostgreSQL, the job tables are managed by pg-boss in a dedicated schema.
+The schema is written for PostgreSQL (target). The SQLite version used first ([src/db.js](../src/db.js)) has `text` ids and ISO dates, no `sessions` table (D18), no `status` / `error` (metadata is read at upload), a `role` on invitations, and `cover_type` instead of `cover_key` (files are stored under `books/<id>` and `covers/<id>`). Once on PostgreSQL, the job tables are managed by pg-boss in a dedicated schema.
 
 ---
 
@@ -299,15 +300,16 @@ The schema is written for PostgreSQL (target). The SQLite version used first kee
 
 | Route | Access | Purpose |
 |---|---|---|
-| `/login`, `/invite/:token` | public | Login, account creation |
-| `/` | user | Gallery |
-| `/books/:id` | user | Book page, editing, code generation |
+| `/login`, `/invite/:token`, `POST /logout` | public | Login, account creation |
+| `/` | user | Gallery, search, sort |
+| `POST /books` | user | Upload (multipart form) |
+| `/books/:id` (GET/POST) | user | Book page, editing, code generation |
+| `POST /books/:id/delete` | user | Delete |
+| `/books/:id/download`, `/books/:id/cover` | user | File and cover |
 | `/admin` | admin | Invitations, accounts, storage |
 | `/r` (GET/POST) | public, rate-limited | Code entry on the e-reader (demo code for now) |
 | `/r/:code/download` | public, rate-limited | Streamed download (demo book for now) |
-| `POST /api/books` | user | Streamed upload to storage |
-| `PATCH/DELETE /api/books/:id` | user | Edit, delete |
-| `POST /api/books/:id/code` | user | Generate a code |
+| `POST /books/:id/code` | user | Generate a code |
 | `/health` | public | Health check, later split into `/health/live` and `/health/ready` |
 | `/metrics` | internal network | Prometheus |
 
@@ -411,6 +413,7 @@ The DevOps loop arrives early (bricks 3 to 5) and grows afterwards.
 | D15 | Garage for object storage | MinIO: the community edition no longer ships Docker images (checked 2026-11-12) |
 | D16 | Built brick by brick, writing down the problems met along the way | Starting from a ready-made template |
 | D17 | Exposure through Tailscale Funnel: free HTTPS, no open port, no domain | Port forwarding on the home router + Caddy + DuckDNS |
+| D18 | Signed cookie sessions and scrypt: no session store, no native module | `express-session` with sessions in the database, argon2id |
 
 ## 13. Open questions
 

@@ -1,0 +1,24 @@
+<%- include('../partials/app-head', { title: book.title }) %>
+  <p><a href="/">← My books</a></p>
+  <h1><%= book.title %></h1>
+  <% if (book.cover_type) { %><img class="cover-large" src="/books/<%= book.id %>/cover" alt=""><% } %>
+  <p>
+    <%= book.author ?? 'Unknown author' %> · <%= book.format.toUpperCase() %> · <%= formatSize(book.size_bytes) %><br>
+    <small><%= book.original_filename %></small>
+  </p>
+  <p><a href="/books/<%= book.id %>/download" role="button">Download</a></p>
+
+  <h2>Edit</h2>
+  <form method="post" action="/books/<%= book.id %>">
+    <label>Title <input name="title" value="<%= book.title %>" required></label>
+    <label>Author <input name="author" value="<%= book.author ?? '' %>"></label>
+    <button>Save</button>
+  </form>
+
+  <details>
+    <summary>Delete this book</summary>
+    <form method="post" action="/books/<%= book.id %>/delete">
+      <button>Delete for good</button>
+    </form>
+  </details>
+<%- include('../partials/app-foot') %>

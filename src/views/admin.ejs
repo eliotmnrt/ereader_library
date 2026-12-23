@@ -1,0 +1,35 @@
+<%- include('partials/app-head', { title: 'Admin' }) %>
+  <h1>Admin</h1>
+
+  <h2>Invitations</h2>
+  <% if (invitationToken) { %>
+    <p>
+      Send this link to the person (valid 7 days, works once):<br>
+      <a href="/invite/<%= invitationToken %>">/invite/<%= invitationToken %></a>
+    </p>
+  <% } %>
+  <form method="post" action="/admin/invitations"><button>Create an invitation link</button></form>
+
+  <h2>Accounts</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Books</th><th>Storage</th><th></th></tr></thead>
+    <tbody>
+      <% for (const account of users) { %>
+        <tr>
+          <td><%= account.display_name %></td>
+          <td><%= account.email %></td>
+          <td><%= account.role %></td>
+          <td><%= account.book_count %></td>
+          <td><%= formatSize(account.used) %></td>
+          <td>
+            <% if (account.id !== user.id) { %>
+              <form method="post" action="/admin/users/<%= account.id %>/toggle">
+                <button><%= account.is_active ? 'Deactivate' : 'Reactivate' %></button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<%- include('partials/app-foot') %>

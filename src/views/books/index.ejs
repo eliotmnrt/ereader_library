@@ -1,0 +1,42 @@
+<%- include('../partials/app-head', { title: 'My books' }) %>
+  <h1>My books</h1>
+
+  <% for (const message of messages) { %><p><mark><%= message %></mark></p><% } %>
+
+  <form method="post" action="/books" enctype="multipart/form-data">
+    <label>Add books (EPUB, PDF, MOBI, AZW3)
+      <input type="file" name="files" accept=".epub,.pdf,.mobi,.azw3" multiple required>
+    </label>
+    <button>Upload</button>
+  </form>
+  <p><small><%= formatSize(used) %> used of <%= formatSize(quota) %></small></p>
+
+  <form method="get" action="/" role="search">
+    <input type="search" name="q" value="<%= q %>" placeholder="Title or author">
+    <select name="sort" aria-label="Sort by">
+      <option value="recent" <%= sort === 'recent' ? 'selected' : '' %>>Recently added</option>
+      <option value="title" <%= sort === 'title' ? 'selected' : '' %>>Title</option>
+      <option value="author" <%= sort === 'author' ? 'selected' : '' %>>Author</option>
+    </select>
+    <button>Search</button>
+  </form>
+
+  <% if (books.length === 0) { %>
+    <p><%= q ? 'No book matches this search.' : 'No books yet.' %></p>
+  <% } else { %>
+    <table>
+      <thead><tr><th></th><th>Title</th><th>Author</th><th>Format</th><th>Size</th></tr></thead>
+      <tbody>
+        <% for (const book of books) { %>
+          <tr>
+            <td><% if (book.cover_type) { %><img class="cover" src="/books/<%= book.id %>/cover" alt=""><% } %></td>
+            <td><a href="/books/<%= book.id %>"><%= book.title %></a></td>
+            <td><%= book.author ?? 'Unknown' %></td>
+            <td><%= book.format.toUpperCase() %></td>
+            <td><%= formatSize(book.size_bytes) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+<%- include('../partials/app-foot') %>

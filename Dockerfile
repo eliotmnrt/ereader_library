@@ -17,11 +17,14 @@ RUN npm test
 # ---------- prod: production deps only, non-root, no tests ----------
 FROM node:${NODE_VERSION}-alpine AS prod
 ENV NODE_ENV=production
+ENV DATA_DIR=/app/data
+ENV SESSION_SECRET=aaa
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/src ./src
 COPY --from=build /app/assets ./assets
+RUN mkdir data && chown node:node data
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \

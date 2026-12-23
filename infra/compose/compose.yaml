@@ -10,6 +10,10 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3000
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      DOMAIN_URL: ${DOMAIN_URL:?set DOMAIN_URL in .env}
+    volumes:
+      - app_data:/app/data
     # No "ports:" on purpose: the app is only reachable through Tailscale, on the internal network
 
   tailscale:
@@ -30,4 +34,5 @@ services:
       - ./tailscale/serve.json:/config/serve.json:ro
 
 volumes:
+  app_data:
   tailscale_state:
