@@ -1,6 +1,7 @@
 <%- include('../partials/head', { title: book.title }) %>
   <h1><%= book.title %></h1>
-  <p class="meta"><%= book.author %> · <%= book.format %> · <%= size %></p>
-  <p><a class="button" href="/r/<%= code %>/download">Download</a></p>
+  <p class="meta"><%= book.author ?? 'Unknown author' %> · <%= book.format.toUpperCase() %> · <%= formatSize(book.size_bytes) %></p>
+  <% if (warning) { %><p class="error"><%= warning %></p><% } %>
+  <p><a class="button" href="/r/<%= book.code %>/download">Download</a></p>
   <p><a href="/r">Enter another code</a></p>
 <%- include('../partials/foot') %>

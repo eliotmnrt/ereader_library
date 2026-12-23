@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { cookiesFrom, createUser, login, postForm, start } from './helpers.js';
 import { BOOKS_DIR, db } from '../src/db.js';
 
-const demo = await readFile(new URL('../assets/demo.epub', import.meta.url));
+const demo = await readFile(new URL('./fixtures/demo.epub', import.meta.url));
 
 describe('library', () => {
   let baseUrl;

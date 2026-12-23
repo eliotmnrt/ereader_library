@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -10,6 +10,10 @@ import { requireUser } from './auth.js';
 
 const MB = 1024 * 1024;
 const QUOTA = Number(process.env.QUOTA_BYTES) || 5 * 1024 * MB;
+
+// Letters only, as e-reader keyboards open on letters; I, L and O are left out as they look like 1 and 0
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+const CODE_MINUTES = 15;
 
 const upload = promisify(multer({
   dest: TMP_DIR,
@@ -64,7 +68,23 @@ router.post('/books', async (req, res) => {
 });
 
 router.get('/books/:id', (req, res) => {
-  res.render('books/show', { book: req.book });
+  const code = db.prepare('SELECT * FROM transfer_codes WHERE book_id = ? AND expires_at > ?')
+    .get(req.book.id, new Date().toISOString());
+  res.render('books/show', { book: req.book, code });
+});
+
+// A book has one code at a time: a new code replaces the previous one
+router.post('/books/:id/code', (req, res) => {
+  const code = Array.from({ length: 6 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('');
+  db.prepare('DELETE FROM transfer_codes WHERE book_id = ? OR expires_at <= ?').run(req.book.id, new Date().toISOString());
+  db.prepare('INSERT INTO transfer_codes (code, book_id, expires_at) VALUES (?, ?, ?)')
+    .run(code, req.book.id, new Date(Date.now() + CODE_MINUTES * 60 * 1000).toISOString());
+  res.redirect(`/books/${req.book.id}`);
+});
+
+router.post('/books/:id/code/delete', (req, res) => {
+  db.prepare('DELETE FROM transfer_codes WHERE book_id = ?').run(req.book.id);
+  res.redirect(`/books/${req.book.id}`);
 });
 
 router.post('/books/:id', (req, res) => {
@@ -84,7 +104,7 @@ router.post('/books/:id/delete', async (req, res) => {
 });
 
 router.get('/books/:id/download', (req, res) => {
-  res.download(join(BOOKS_DIR, req.book.id), downloadName(req.book));
+  sendBook(res, req.book);
 });
 
 router.get('/books/:id/cover', (req, res) => {
@@ -96,10 +116,10 @@ function usedBytes(userId) {
   return db.prepare('SELECT COALESCE(SUM(size_bytes), 0) AS total FROM books WHERE owner_id = ?').get(userId).total;
 }
 
-// "Jane Doe - Demo Book.epub"
-export function downloadName(book) {
+// Files are stored without extension, so the type and the name ("Jane Doe - Demo Book.epub") come from the book
+export function sendBook(res, book) {
   const name = book.author ? `${book.author} - ${book.title}` : book.title;
-  return `${name.replace(/[\\/]/g, '-')}.${book.format}`;
+  res.type(book.format).download(join(BOOKS_DIR, book.id), `${name.replace(/[\\/]/g, '-')}.${book.format}`);
 }
 
 async function addBook(user, file) {

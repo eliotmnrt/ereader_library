@@ -4,7 +4,7 @@ Self-hosted e-book library. Upload books from a phone or a computer, then downlo
 
 It's also a DevOps learning project: CI, Docker images and deployment were set up from the start and get extended step by step. See [docs/spec.md](docs/spec.md) for the spec and roadmap.
 
-Accounts are invite-only. Users upload EPUB, PDF, MOBI and AZW3 files, and title, author and cover are read from the file. The e-reader page still uses a demo code: open `/r` and enter `KXH-TRP`.
+Accounts are invite-only. Users upload EPUB, PDF, MOBI and AZW3 files, and title, author and cover are read from the file. To get a book on an e-reader, open it on your phone, tap "Get a code", then type that code on the e-reader at `/r`.
 
 ## Run
 

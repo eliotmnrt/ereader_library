@@ -49,4 +49,12 @@ db.exec(`
     updated_at        TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (owner_id, sha256)
   );
+
+  CREATE TABLE IF NOT EXISTS transfer_codes (
+    code           TEXT PRIMARY KEY,
+    book_id        TEXT NOT NULL UNIQUE REFERENCES books ON DELETE CASCADE,
+    expires_at     TEXT NOT NULL,
+    download_count INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `);
