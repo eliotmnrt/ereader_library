@@ -22,7 +22,7 @@
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "multer": "^2.5.0",
     "pdf-lib": "^1.17.1"
   },
